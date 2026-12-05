@@ -54,7 +54,7 @@ function mk(id,cfg){
  if(typeof Chart==="undefined"){canvas.parentNode.innerHTML='<p class="mu">Charts could not load (Chart.js needs an internet connection).</p>';return}
  if(charts[id])charts[id].destroy();
  const tx=css("--mu"),gr=css("--grid");
- cfg.options={responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+ cfg.options={responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
   plugins:{legend:{display:cfg.data.datasets.length>1,labels:{color:tx,boxWidth:12}}},
   scales:{x:{ticks:{color:tx,maxTicksLimit:8},grid:{color:gr}},y:{ticks:{color:tx},grid:{color:gr},...(cfg.y||{})}},...(cfg.options||{})};
  charts[id]=new Chart($("#"+id),cfg)}
