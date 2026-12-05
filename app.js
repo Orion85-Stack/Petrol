@@ -21,6 +21,7 @@ const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim
 function dlt(v,u=" /L"){if(v==null)return"";const c=v>0.005?"up":v<-0.005?"dn":"mu";return `<i class="${c}">${v>0?"▲":v<0?"▼":"■"} ${fmt(Math.abs(v))}${u}</i>`}
 
 function kpis(D){
+ if(!$("#kpis"))return;
  const L=D[D.length-1],P=D[D.length-2],yr=L.d.slice(0,4);
  const a12=wavg(D.filter(r=>days(r.d,L.d)<=365));
  const ytd=D.filter(r=>r.d.slice(0,4)===yr);
@@ -34,6 +35,7 @@ function kpis(D){
  $("#kpis").innerHTML=k.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b>${x[2]}</div>`).join("");
 }
 function preview(){
+ if(!$("#prev"))return;
  const l=+$("#l").value,a=+$("#a").value,d=$("#d").value,box=$("#prev");
  if(!l||!a||!d){box.innerHTML="";return}
  const p=a/l,H=derive().filter(r=>r.id!==editId&&r.d<=d);
@@ -46,7 +48,10 @@ function preview(){
  h+=`<div class="cmp">${c("Last fill ("+last.d+")",last.ppl)}${c("12-month average",a12)}${c("Same month last year",sm)}${c("Lowest ever ("+mn.d+")",mn.ppl)}${c("Highest ever ("+mx.d+")",mx.ppl)}</div>`;
  box.innerHTML=h;
 }
-function mk(id,cfg){if(typeof Chart==="undefined"){$("#"+id).parentNode.innerHTML='<p class="mu">Charts could not load (Chart.js needs an internet connection).</p>';return}
+function mk(id,cfg){
+ const canvas=$("#"+id);
+ if(!canvas)return;
+ if(typeof Chart==="undefined"){canvas.parentNode.innerHTML='<p class="mu">Charts could not load (Chart.js needs an internet connection).</p>';return}
  if(charts[id])charts[id].destroy();
  const tx=css("--mu"),gr=css("--grid");
  cfg.options={responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
@@ -54,6 +59,7 @@ function mk(id,cfg){if(typeof Chart==="undefined"){$("#"+id).parentNode.innerHTM
   scales:{x:{ticks:{color:tx,maxTicksLimit:8},grid:{color:gr}},y:{ticks:{color:tx},grid:{color:gr},...(cfg.y||{})}},...(cfg.options||{})};
  charts[id]=new Chart($("#"+id),cfg)}
 function charts_(D){
+ if(!$("#c1"))return;
  const ac=css("--ac");
  const r6=D.map((_,i)=>wavg(D.slice(Math.max(0,i-5),i+1)));
  mk("c1",{type:"line",data:{labels:D.map(r=>r.d),datasets:[{label:"R/L",data:D.map(r=>+r.ppl.toFixed(2)),borderColor:ac,backgroundColor:ac,pointRadius:2,tension:0.2},
@@ -69,6 +75,7 @@ function charts_(D){
   {label:"5-fill avg",data:C.map((_,i)=>{const w=C.slice(Math.max(0,i-4),i+1);return +(sum(w,r=>r.l)/sum(w,r=>r.dist)*100).toFixed(2)}),borderColor:css("--mu"),borderDash:[5,4],pointRadius:0}]}});
 }
 function years(D){
+ if(!$("#yt"))return;
  const ys=[...new Set(D.map(r=>r.d.slice(0,4)))];
  let h="<tr><th>Year</th><th>Fills</th><th>Litres</th><th>Spend</th><th>Avg R/L</th><th>Min R/L</th><th>Max R/L</th><th>Km</th><th>L/100km</th><th>R/km</th></tr>";
  ys.forEach(y=>{const a=D.filter(r=>r.d.slice(0,4)===y),dk=a.filter(r=>r.dist),km=sum(dk,r=>r.dist),p=a.map(r=>r.ppl);
@@ -76,15 +83,16 @@ function years(D){
  $("#yt").innerHTML=h;
 }
 function table(D){
+ if(!$("#tb"))return;
  let h="<tr><th>Date</th><th>Days</th><th>Litres</th><th>Amount</th><th>R/L</th><th>Δ R/L</th><th>Closing km</th><th>Km</th><th>L/100km</th><th>R/km</th><th></th></tr>";
  [...D].reverse().forEach(r=>{h+=`<tr><td>${r.d}</td><td>${r.days||"–"}</td><td>${fmt(r.l)}</td><td>${R(r.a)}</td><td>${fmt(r.ppl)}</td><td>${r.diff==null?"–":dlt(r.diff,"")}</td><td>${r.k?fmt(r.k,0):"–"}</td><td>${r.dist?fmt(r.dist,0):"–"}</td><td>${r.lp100?fmt(r.lp100,1):"–"}</td><td>${r.cpk?fmt(r.cpk):"–"}</td><td><button class="sm" onclick="edit(${r.id})">Edit</button> <button class="sm" onclick="del(${r.id})">✕</button></td></tr>`});
  $("#tb").innerHTML=h;
 }
-function render(){const D=derive();if(!D.length){$("#kpis").innerHTML="";$("#tb").innerHTML="";return}
+function render(){const D=derive();if(!D.length){if($("#kpis"))$("#kpis").innerHTML="";if($("#tb"))$("#tb").innerHTML="";return}
  kpis(D);charts_(D);years(D);table(D);preview()}
-function clearForm(){editId=null;["l","a","k"].forEach(i=>$("#"+i).value="");$("#d").value=new Date().toISOString().slice(0,10);
+function clearForm(){if(!$("#d"))return;editId=null;["l","a","k"].forEach(i=>{if($("#"+i))$("#"+i).value=""});$("#d").value=new Date().toISOString().slice(0,10);
  $("#sv").textContent="Add fill-up";$("#cx").hidden=true;$("#ft").textContent="Log a fill-up";preview()}
-$("#sv").onclick=()=>{
+if($("#sv"))$("#sv").onclick=()=>{
  const d=$("#d").value,l=+$("#l").value,a=+$("#a").value,k=+$("#k").value||null;
  if(!d||!(l>0)||!(a>0)){alert("Please enter a date, litres and amount.");return}
  const prev=derive().filter(r=>r.id!==editId&&r.d<=d).pop();
@@ -92,8 +100,8 @@ $("#sv").onclick=()=>{
  if(editId){const r=rows.find(x=>x.id===editId);Object.assign(r,{d,l,a,k})}
  else rows.push({id:Math.max(0,...rows.map(r=>r.id))+1,d,l,a,k});
  save();clearForm();render()};
-$("#cx").onclick=clearForm;
-["d","l","a"].forEach(i=>$("#"+i).addEventListener("input",preview));
+if($("#cx"))$("#cx").onclick=clearForm;
+["d","l","a"].forEach(i=>{if($("#"+i))$("#"+i).addEventListener("input",preview)});
 function edit(id){const r=rows.find(x=>x.id===id);editId=id;$("#d").value=r.d;$("#l").value=r.l;$("#a").value=r.a;$("#k").value=r.k||"";
  $("#sv").textContent="Save changes";$("#cx").hidden=false;$("#ft").textContent="Edit fill-up";preview();window.scrollTo({top:0,behavior:"smooth"})}
 function del(id){if(confirm("Delete this fill-up?")){rows=rows.filter(r=>r.id!==id);save();render()}}
@@ -101,7 +109,7 @@ function resetAll(){if(confirm("Replace everything with the original Excel data?
 function exportCsv(){const D=derive();
  const t="Date,Litres,Amount,Closing Kms\n"+D.map(r=>[r.d,r.l,r.a,r.k||""].join(",")).join("\n");
  const u=URL.createObjectURL(new Blob([t],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download="petrol.csv";a.click()}
-$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
+if($("#imp"))$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{
  const n=rd.result.trim().split(/\r?\n/).slice(1).map((ln,i)=>{const c=ln.split(",");return{id:i+1,d:c[0].trim(),l:+c[1],a:+c[2],k:+c[3]||null}}).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.d)&&r.l>0&&r.a>0);
  if(!n.length){alert("No valid rows found. Expected columns: Date (YYYY-MM-DD), Litres, Amount, Closing Kms.");return}
  if(confirm("Replace current data with "+n.length+" imported rows?")){rows=n;save();render()}e.target.value=""};rd.readAsText(f)};

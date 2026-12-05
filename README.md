@@ -3,7 +3,9 @@
 A small browser app for logging petrol fill-ups and comparing prices against your own history.
 
 ## Files
-- `index.html` – page structure
+- `index.html` – fill-up entry and fill-up history
+- `graphs.html` – chart views
+- `summaries.html` – KPI cards and yearly summary
 - `styles.css` – styling (light/dark theme)
 - `app.js` – logic, charts, storage
 - `data.js` – starting data imported from the original Excel file

@@ -28,3 +28,6 @@ th:first-child,td:first-child{text-align:left}
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:6px}
 .cmp div{border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
+.page-nav{display:flex;gap:6px;margin-bottom:14px}
+.page-nav a{padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none}
+.page-nav a.active{background:var(--ac);border-color:var(--ac);color:#fff}

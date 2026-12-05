@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Petrol Tracker — Graphs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9B%BD%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="styles.css"></head><body data-page="graphs"><main>
+<header><h1>⛽ Petrol Tracker</h1></header>
+<nav class="page-nav" aria-label="Main navigation">
+<a href="index.html">Fill-ups</a>
+<a class="active" href="graphs.html" aria-current="page">Graphs</a>
+<a href="summaries.html">Summaries</a>
+</nav>
+<div class="grid g2">
+<section class="card"><h2>Price per litre (R/L) over time</h2><div class="ch"><canvas id="c1"></canvas></div></section>
+<section class="card"><h2>Average price by month — year vs year</h2><div class="ch"><canvas id="c2"></canvas></div></section>
+<section class="card"><h2>Monthly spend (R)</h2><div class="ch"><canvas id="c3"></canvas></div></section>
+<section class="card"><h2>Fuel consumption (L/100km)</h2><div class="ch"><canvas id="c4"></canvas></div></section>
+</div>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script></body></html>
